@@ -11,7 +11,7 @@ RUN test "${#PYTHON27_ARCHIVE_SHA256}" -eq 64 \
     && tar -xzf /src/donor/Python-2.7.18.tgz -C /tmp/py27-build \
     && cd /tmp/py27-build/Python-2.7.18 \
     && ./configure --prefix=/opt/python27 \
-    && make -j2 \
+    && make -j1 \
     && make install \
     && /opt/python27/bin/python2.7 --version 2>&1 | grep -q '2\.7\.18' \
     && cd / \

@@ -16,6 +16,33 @@ no `timeout`, `--memory`,
 `--cpuset-cpus`, advisory-lock grep, new guard protocol, STOP/lease
 manipulation, prune or registry mutation is performed.
 
+## Scoped correction after the 22:16Z guarded failure
+
+The first real guarded build was killed by the shared monitor with
+`status=killed`, `reason=measurement_unavailable`, `exit_code=1` while the
+Python 2.7.18 `configure` step was still running (~12 s). The durable receipt
+`run-savage-denovo-1795904163417363717.json` records launcher process group
+`271548` stopped, `peak_rss=150102016`, and orphan cleanup of external build
+container `bd0bfca91cdf` named `micall-working-container`. The build log ends
+inside `configure`; no image was produced and the lease was released after
+teardown proof.
+
+Source diagnosis: build mode binds the launcher tree
+(`fail_closed_guard/build.py:bind_launcher`, `rss`) and samples every PPID
+descendant via `proc.snapshot()` / `tree.rss_bytes`. Rootless `podman build`
+uses buildah's external working container and conmon/crun descendants;
+short-lived configure children can be observed with an unreadable `VmRSS`,
+which `tree.rss_bytes` correctly turns into a null-preserving
+`measurement_unavailable`. The guard failed closed by design; no guard or
+disk threshold was weakened.
+
+Scoped build-side correction only: every guarded `podman build` now uses
+`--isolation=chroot --jobs=1`, keeping RUN work inside the launcher's chroot
+rather than an external working container and avoiding parallel build stages.
+The Python stage uses `make -j1` to minimize transient compiler children.
+No shared guard source, policy, dispatcher or registry was changed. This is
+not a rerun of the unchanged command; execution requires a fresh named coordinator slot after the active P1 arm releases the worker.
+
 ## Required operator environment
 
 - `PX_DONOR_DIR`: host-local directory containing verified `context/` and

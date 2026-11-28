@@ -208,6 +208,13 @@ def main() -> int:
     if "podman build" in script and "guard_and_verify" not in script:
         print("UNGUARDED BUILD")
         return 1
+    if script.count("--isolation=chroot --jobs=1") < 3:
+        print("CHROOT ISOLATION NOT ENFORCED")
+        return 1
+    py27 = (HERE / "Dockerfile.savage-py27").read_text(encoding="utf-8")
+    if "make -j1" not in py27 or "make -j2" in py27:
+        print("SERIAL MAKE NOT ENFORCED")
+        return 1
     helper = (HERE / "verify_guard_run.py").read_text(encoding="utf-8")
     for token in [
         "parse_status", "find_receipt", "lease_last", "lease_identity",
@@ -226,6 +233,8 @@ def main() -> int:
         "haploconduct.py", "savage.py", "bin/ViralQuasispecies",
         "quick-cliques/bin/{qc,printnm,compdegen}", "gcc", "g++", "make",
         "zlib.h", "libz.so", "32 GiB", "2400", "4e9",
+        "measurement_unavailable", "micall-working-container",
+        "isolation=chroot", "make -j1", "fresh named coordinator slot",
     ]:
         if token not in readme:
             print("README MISSING", token)
