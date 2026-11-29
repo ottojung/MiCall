@@ -13,7 +13,8 @@ No upstream push; origin is the Otto Jung MiCall fork only.
   `/workspace/ivanka-idba-conservative-fix-Ko9Dluh1TsVNXWSNw5VuZp-20261129`.
 - Exact patch: `patches/idba-a1bafe6b-conservative-scaffold-fix.patch`,
   sha256 `5e5155c056284699a927a3b41b05654f7f2db9dd64b4e8d8c4778858613f0bdc`.
-  4 files changed, 35 insertions, 13 deletions.
+  4 files changed, 37 insertions, 15 deletions (final exact diff that was published;
+  an earlier intermediate tally of 35/13 is superseded).
 
 ## Crash mechanism (verified)
 
