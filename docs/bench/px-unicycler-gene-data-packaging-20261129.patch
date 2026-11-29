@@ -1,0 +1,16 @@
+--- a/setup.py
++++ b/setup.py
+@@ -212,6 +212,8 @@
+       author_email='rrwick@gmail.com',
+       license='GPL',
+       packages=['unicycler'],
++      package_data={'unicycler': ['gene_data/*.fasta']},
++      include_package_data=True,
+       entry_points={"console_scripts": ['unicycler = unicycler.unicycler:main']},
+       zip_safe=False,
+       cmdclass={'install': UnicyclerInstall,
+--- a/MANIFEST.in
++++ b/MANIFEST.in
+@@ -1 +1,2 @@
+ include LICENSE
++recursive-include unicycler/gene_data *.fasta
