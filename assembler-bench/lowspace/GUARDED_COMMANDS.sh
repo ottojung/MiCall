@@ -138,7 +138,13 @@ test -x /opt/savage/quick-cliques/bin/qc
 test -x /opt/savage/quick-cliques/bin/printnm
 test -x /opt/savage/quick-cliques/bin/compdegen
 test -x /usr/local/bin/savage
-grep -q "/opt/python27/bin/python2.7" /usr/local/bin/savage'
+grep -Fq "/opt/python27/bin/python2.7 /opt/savage/haploconduct.py savage" /usr/local/bin/savage
+test -f /opt/savage/haploconduct.py
+test -x /opt/savage/savage.py
+command -v blastn
+command -v makeblastdb
+savage -h > /tmp/savage-help.txt 2>&1
+grep -F "SAVAGE" /tmp/savage-help.txt'
 VQ_IN_IMAGE=$(awk -v want="$VQ_DONOR_SHA" \
     '$1==want && $2=="/opt/savage/bin/ViralQuasispecies" {print $1}' "$GUARD_LOG")
 QC_BUNDLE_SHA=$(awk 'length($0)==64 && $0 ~ /^[0-9a-f]+$/ {print $0}' "$GUARD_LOG")
@@ -165,6 +171,16 @@ FINAL_TOOL=$(CONTAINERS_STORAGE_CONF="$PX_ROOT/storage.conf" \
     --format '{{index .Config.Labels "org.ottojung.micall.native-tool-image"}}')
 test "$FINAL_REV" = "$EXPECTED_ADAPTER" || { echo 'final adapter revision mismatch' >&2; exit 1; }
 test "$FINAL_TOOL" = "$S2_ID" || { echo 'final tool binding mismatch' >&2; exit 1; }
+
+# Check the installed entry point again after MiCall's final environment
+# and source installation, before issuing a successful image receipt.
+guard_and_verify final_smoke 0 \
+    podman run --pull=never --network=none --rm --entrypoint /bin/sh \
+    "$FINAL_ID" -c 'set -eu
+test -f /opt/savage/haploconduct.py
+savage -h > /tmp/savage-help.txt 2>&1
+grep -F "SAVAGE" /tmp/savage-help.txt'
+
 
 # Host-local receipt only; no public/private path is embedded in this repo file.
 mkdir -p "$(dirname "$PX_RECEIPT_PATH")"

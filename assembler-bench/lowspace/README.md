@@ -101,7 +101,7 @@ re-declared in the build command.
   `199d97b7...`, not rebuilt), plus `quick-cliques/bin/{qc,printnm,compdegen}`
   built from the pinned tree.
 - Wrapper: `/usr/local/bin/savage` explicitly executes
-  `/opt/python27/bin/python2.7 /opt/savage/haploconduct savage`, avoiding a
+  `/opt/python27/bin/python2.7 /opt/savage/haploconduct.py savage`, avoiding a
   `python` shebang ambiguity.
 - Compiler dependencies confirmed in the pinned common base image: `gcc`,
   `g++`, `make`, `zlib.h` and `libz.so` are present. Quick-cliques needs only
@@ -138,3 +138,5 @@ After image digest attestation, parent global admission and a named pilot
 window are still required for one physical and one synthetic minimal canary.
 No score, proxy zero, qualification, seven-way inclusion or frozen-evidence
 change is implied.
+
+The guarded donor and final-image stages must both execute `savage -h` successfully before any image receipt is accepted. A wrapper that merely exists or compiles a Python module does not establish executable availability.

@@ -249,8 +249,17 @@ def main() -> int:
     if "ARG BASE_IMAGE" not in py or "FROM ${BASE_IMAGE}" not in py:
         print("PY27 BASE NOT PINNED BY ARG")
         return 1
-    if "/opt/python27/bin/python2.7" not in donor:
-        print("DONOR WRAPPER MISSING")
+    if "/opt/python27/bin/python2.7 /opt/savage/haploconduct.py savage" not in donor:
+        print("DONOR WRAPPER TARGET WRONG")
+        return 1
+    if "/opt/savage/haploconduct savage" in donor:
+        print("DONOR WRAPPER TARGET DOES NOT EXIST")
+        return 1
+    if script.count("savage -h > /tmp/savage-help.txt 2>&1") != 2:
+        print("DONOR AND FINAL EXECUTABLE SMOKE TESTS REQUIRED")
+        return 1
+    if "guard_and_verify final_smoke 0" not in script:
+        print("FINAL SMOKE IS NOT GUARDED")
         return 1
     if "ViralQuasispecies" not in donor or "QC_SHA256SUMS" not in donor:
         print("DONOR HASH GATE MISSING")

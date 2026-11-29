@@ -38,7 +38,7 @@ RUN test "${#HAPLOCONDUCT_COMMIT}" -eq 40 \
     && sha256sum /attestation/QC_SHA256SUMS | cut -d' ' -f1 > /attestation/qc-bundle-sha256.txt \
     && install -m 0755 /src/donor/ViralQuasispecies /opt/savage/bin/ViralQuasispecies \
     && cp -a /tmp/haplo/. /opt/savage/ \
-    && printf '#!/bin/sh\nexec /opt/python27/bin/python2.7 /opt/savage/haploconduct savage "$@"\n' > /usr/local/bin/savage \
+    && printf '#!/bin/sh\nexec /opt/python27/bin/python2.7 /opt/savage/haploconduct.py savage "$@"\n' > /usr/local/bin/savage \
     && chmod 0755 /usr/local/bin/savage \
     && /opt/python27/bin/python2.7 -m py_compile /opt/savage/haploconduct.py /opt/savage/savage.py \
     && cd / \
