@@ -102,7 +102,7 @@ guard_and_verify() {
 
 # 1) Python 2.7.18 donor stage from the exact cached archive.
 guard_and_verify stage1 0 \
-    podman build --pull=never --network=none --layers=false --isolation=chroot --jobs=1 \
+    podman build --pull=never --layers=false --isolation=chroot --jobs=1 \
     --build-arg BASE_IMAGE="$BASE_IMAGE" \
     -f "$SCRIPT_DIR/Dockerfile.savage-py27" \
     --tag "$S1_TAG" "$PX_DONOR_DIR/context"
@@ -112,7 +112,7 @@ echo "STAGE1 $S1_ID"
 
 # 2) Tool donor stage: donor binary + quick-cliques from exact pinned source.
 guard_and_verify stage2 0 \
-    podman build --pull=never --network=none --layers=false --isolation=chroot --jobs=1 \
+    podman build --pull=never --layers=false --isolation=chroot --jobs=1 \
     --build-arg BASE_IMAGE="$S1_ID" \
     --build-arg HAPLOCONDUCT_COMMIT=24e4d9fc35ef6a93e336949a9a8f98ed4ceef362 \
     --build-arg QUICKCLIQUES_SOURCE_TREE_SHA1=4b41a2badc29877c28a0e903fe7df29a6666a220 \
@@ -147,7 +147,7 @@ test "${#QC_BUNDLE_SHA}" -eq 64 || { echo 'QC bundle hash missing' >&2; exit 1; 
 
 # 4) Final frozen SAVAGE adapter image over the attested donor image.
 guard_and_verify final 0 \
-    podman build --pull=never --network=none --layers=false --isolation=chroot --jobs=1 \
+    podman build --pull=never --layers=false --isolation=chroot --jobs=1 \
     -f "$PX_ADAPTER_CHECKOUT/Containerfile.assembler-bench" \
     --tag "$FINAL_TAG" \
     --build-arg ASSEMBLER_TOOL_IMAGE="$S2_ID" \

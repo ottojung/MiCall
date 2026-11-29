@@ -43,6 +43,15 @@ The Python stage uses `make -j1` to minimize transient compiler children.
 No shared guard source, policy, dispatcher or registry was changed. This is
 not a rerun of the unchanged command; execution requires a fresh named coordinator slot after the active P1 arm releases the worker.
 
+A later fresh-grant attempt at 00:41Z proved podman rejects
+`--network=none` together with `--isolation chroot`
+(`Error: cannot set --network other than host with --isolation chroot`), so the
+build exited 125 before any RUN step. The corrected commands therefore omit the
+incompatible `--network=none` flag while retaining `--isolation=chroot`. No
+Dockerfile has any network-fetch command; all sources and binaries are copied
+from the verified local context and the guard still enforces disk/RSS/wall and
+exact process-group teardown. No guard threshold or policy was relaxed.
+
 ## Required operator environment
 
 - `PX_DONOR_DIR`: host-local directory containing verified `context/` and

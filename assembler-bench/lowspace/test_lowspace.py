@@ -51,7 +51,7 @@ SCRIPT_REQUIRED = [x for x in COMMON_REQUIRED if x not in (
     "PX_BASELINE", "PX_RECEIPT_PATH", "PX_DONOR_DIR", "PX_ADAPTER_CHECKOUT",
     "python3 -m assembler_bench.exploratory_runtime.cli",
     "--tool savage-denovo", "--mode build", "--reserve-bytes 1073741824",
-    "--pull=never", "--network=none", "--layers=false",
+    "--pull=never", "--layers=false",
     "PROVENANCE.json", "qc-bundle-sha256.txt",
     "Containerfile.assembler-bench", "GUARDED_BUILD_DONE",
     "verify_guard_run.py", "--build-arg BASE_IMAGE=\"$BASE_IMAGE\"",
@@ -211,6 +211,10 @@ def main() -> int:
     if script.count("--isolation=chroot --jobs=1") < 3:
         print("CHROOT ISOLATION NOT ENFORCED")
         return 1
+    for line in script.splitlines():
+        if "podman build" in line and "--network=none" in line:
+            print("CHROOT/NETWORK CONFLICT")
+            return 1
     py27 = (HERE / "Dockerfile.savage-py27").read_text(encoding="utf-8")
     if "make -j1" not in py27 or "make -j2" in py27:
         print("SERIAL MAKE NOT ENFORCED")
