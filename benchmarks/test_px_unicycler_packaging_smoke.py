@@ -1,5 +1,6 @@
-"""Hermetic tests for the Unicycler gene-data packaging smoke check."""
+"""Hermetic tests for gene-data packaging, overlay and rotation smoke."""
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -23,17 +24,38 @@ class PackagingSmokeTests(unittest.TestCase):
             b"setup(name='unicycler', packages=['unicycler'])\n")
         (self.source / "setup.py").write_bytes(self.base_setup)
         (self.source / "MANIFEST.in").write_text("include LICENSE\n")
+        (self.source / "LICENSE").write_text("GPL-3.0-or-later\n")
         package = self.source / "unicycler"
         package.mkdir()
         (package / "__init__.py").write_bytes(b"")
+        (package / "misc.py").write_text(
+            "MAP = {'A': 'T', 'T': 'A', 'C': 'G', 'G': 'C'}\n"
+            "def reverse_complement(seq):\n"
+            "    return ''.join(MAP[x] for x in reversed(seq))\n")
+        (package / "blast_func.py").write_text(
+            "class BlastHit:\n"
+            "    def __init__(self, line, seq_len):\n"
+            "        p = line.split('\\t')\n"
+            "        self.qseqid = p[0]\n"
+            "        self.pident = float(p[3])\n"
+            "        self.start_pos = int(p[1]) - 1\n"
+            "        self.flip = False\n"
+            "def find_start_gene(seq, fasta, ident, cov, blast_dir, makeblastdb, tblastn):\n"
+            "    import subprocess\n"
+            "    subprocess.run([makeblastdb], cwd=blast_dir, check=True)\n"
+            "    out = subprocess.check_output([tblastn, '-query', fasta],\n"
+            "                                  cwd=blast_dir, text=True)\n"
+            "    return BlastHit(out.strip(), len(seq))\n")
         genes = package / "gene_data"
         genes.mkdir()
-        (self.source / "LICENSE").write_text("GPL-3.0-or-later\n")
-        for name in smoke.GENE_DATA:
-            (genes / name).write_bytes(name.encode())
-        self.hashes = {name: hashlib.sha256(name.encode()).hexdigest()
-                       for name in smoke.GENE_DATA}
-        patch_text = """--- a/setup.py
+        self.gene_bytes = {name: (">test_" + name.replace('.', '_') + "\nM\n").encode()
+                           for name in smoke.GENE_DATA}
+        for name, blob in self.gene_bytes.items():
+            (genes / name).write_bytes(blob)
+        self.hashes = {name: hashlib.sha256(blob).hexdigest()
+                       for name, blob in self.gene_bytes.items()}
+        self.patch = self.root / "test.patch"
+        self.patch.write_text("""--- a/setup.py
 +++ b/setup.py
 @@ -1,2 +1,4 @@
  from setuptools import setup
@@ -46,9 +68,7 @@ class PackagingSmokeTests(unittest.TestCase):
 @@ -1 +1,2 @@
  include LICENSE
 +recursive-include unicycler/gene_data *.fasta
-"""
-        self.patch = self.root / "test.patch"
-        self.patch.write_text(patch_text)
+""")
         self.patched_setup = hashlib.sha256(
             b"from setuptools import setup\n"
             b"setup(name='unicycler', packages=['unicycler'],\n"
@@ -57,34 +77,78 @@ class PackagingSmokeTests(unittest.TestCase):
         self.patched_manifest = hashlib.sha256(
             b"include LICENSE\nrecursive-include unicycler/gene_data *.fasta\n"
         ).hexdigest()
-
-    def fake_constants(self):
-        return {
+        self.overlay = self.root / "overlay"
+        self.overlay.mkdir()
+        (self.overlay / "gene_data").mkdir()
+        for name, blob in self.gene_bytes.items():
+            (self.overlay / "gene_data" / name).write_bytes(blob)
+        self.constants = {
             "BASE_SETUP": hashlib.sha256(self.base_setup).hexdigest(),
-            "BASE_MANIFEST": hashlib.sha256(
-                (self.source / "MANIFEST.in").read_bytes()).hexdigest(),
+            "BASE_MANIFEST": hashlib.sha256(b"include LICENSE\n").hexdigest(),
             "PATCHED_SETUP": self.patched_setup,
             "PATCHED_MANIFEST": self.patched_manifest,
-            "PATCH_SHA256": hashlib.sha256(
-                self.patch.read_bytes()).hexdigest(),
+            "PATCH_SHA256": hashlib.sha256(self.patch.read_bytes()).hexdigest(),
             "GENE_DATA": self.hashes,
+            "FINAL_IMAGE": "fake-image",
+            "FINAL_MANIFEST": "sha256:fake-manifest",
+            "NATIVE_MODULE_SHA256": "f" * 64,
+            "CLINICAL_CODE": {"/opt/micall/a.py": "a" * 64},
         }
+        identity = {
+            "schema": smoke.REPAIR_IDENTITY_SCHEMA,
+            "base_final_image": "fake-image",
+            "base_final_manifest": "sha256:fake-manifest",
+            "overlay_files": self.hashes,
+            "native_module": {"sha256": "f" * 64},
+            "clinical_code": {"/opt/micall/a.py": "a" * 64},
+            "post_build_image_id": None,
+            "post_build_manifest": None,
+            "qualifying": False,
+        }
+        (self.overlay / "repair-identity.json").write_text(json.dumps(identity))
+        container = (
+            "FROM fake-image\n"
+            "COPY gene_data/ /opt/Unicycler/unicycler/gene_data/\n" +
+            "RUN " + "f" * 64 + "\n" +
+            "\n".join("RUN " + value for value in self.hashes.values()) + "\n" +
+            "RUN " + "a" * 64 + "\n" +
+            "LABEL org.ottojung.micall.qualifying=false\n")
+        (self.overlay / "Containerfile").write_text(container)
+        (self.overlay / "build.sh").write_text(
+            'UNICYCLER_REPAIR_TOKEN\nUNICYCLER_REPAIR_STOP\n'
+            'fail_closed_guard\nactive PX leases\n'
+            '--storage-driver overlay\n--root "$STORE"\n'
+            '--runroot "$RUNROOT"\n--pull=never\n')
+        (self.overlay / "SHA256SUMS").write_text(
+            "".join("%s  gene_data/%s\n" % (value, name)
+                    for name, value in self.hashes.items()))
 
     def test_patch_constants_match_real_files(self):
         self.assertEqual(hashlib.sha256(PATCH.read_bytes()).hexdigest(),
                          smoke.PATCH_SHA256)
 
     def test_smoke_with_fake_source(self):
-        with mock.patch.multiple(smoke, **self.fake_constants()):
-            result = smoke.smoke(self.source, self.patch, self.root / "work")
+        with mock.patch.multiple(smoke, **self.constants):
+            result = smoke.smoke(self.source, self.patch, self.root / "work",
+                                 self.overlay)
         self.assertTrue(result["ok"])
-        self.assertEqual(len(result["sdist_gene_data"]), len(smoke.GENE_DATA))
+        self.assertEqual(result["sdist_member_bytes_sha256"], self.hashes)
+        self.assertEqual(result["installed"]["sha256"], self.hashes)
+        self.assertEqual(result["rotation"]["start_pos"], 100)
+        self.assertEqual(result["rotation"]["rotated_prefix"], "C" * 40)
 
     def test_source_drift_fails_closed(self):
-        with mock.patch.multiple(smoke, **self.fake_constants()):
+        with mock.patch.multiple(smoke, **self.constants):
             (self.source / "setup.py").write_text("drift\n")
             with self.assertRaisesRegex(ValueError, "exact pinned base"):
                 smoke.verify_source(self.source, self.patch)
+
+    def test_recipe_drift_fails_closed(self):
+        with mock.patch.multiple(smoke, **self.constants):
+            build = (self.overlay / "build.sh").read_text()
+            (self.overlay / "build.sh").write_text(build + "df -B1 /workspace\n")
+            with self.assertRaisesRegex(ValueError, "available-space gate"):
+                smoke.verify_recipe(self.overlay)
 
 
 if __name__ == "__main__":

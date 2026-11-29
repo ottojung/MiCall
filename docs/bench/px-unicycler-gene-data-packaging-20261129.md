@@ -1,6 +1,6 @@
 # Unicycler PX-R029 packaging failure — source-only repair (NOT executed / NOT built)
 
-Status: **source-only repair and smoke evidence**. No OCI image was built or
+Status: **source-only repair, overlay recipe and smoke evidence**. No OCI image was built or
 mutated, no benchmark arm was rerun, no slot/STOP/lock was claimed, and no
 receipt, registry, checkpoint, frozen data or live control was changed.
 
@@ -62,15 +62,44 @@ Base/patched file hashes: `setup.py c14bb311…` → `8f63898d…`;
 `MANIFEST.in ff7157a1…` → `8adf5798…`. Exact gene-data FASTA hashes are pinned
 in `benchmarks/assembler_bench/px_unicycler_packaging_smoke.py`.
 
+## Prospective donor/overlay build recipe
+
+Directory `docs/bench/px-unicycler-gene-data-overlay/` contains the actual
+reproducible recipe (all source-only, none executed):
+
+- `Containerfile`: `FROM` the exact existing final image
+  `bec004a8…`/`sha256:7eded278…`; `COPY gene_data/` into the exact installed
+  path `/opt/Unicycler/unicycler/gene_data/`; verifies all six FASTA byte hashes,
+  native `cpp_functions.so 293f8406…` and the two clinical adapter files in-image.
+  It never rewrites `/opt/micall`, the native module, clinical code or the frozen
+  parent, and it assigns a distinct nonqualifying repair identity.
+- `repair-identity.json`: schema `ivanka.px.unicycler.gene-data-repair-identity.v1`,
+  version `gene-data-repair-20261129-r1`, base image/manifest, six overlay hashes,
+  native/clinical pins, `qualifying=false`, and null post-build ID/manifest
+  (never fabricated before a real build).
+- `gene_data/`: the six exact pinned FASTA staged from source `1429301e…`.
+- `build.sh`: fail-closed guard boundary requires named token in exact STOP,
+  zero active leases, no live PX supervisor, checksum verification, pinned
+  Podman store/runroot/overlay driver and `--pull=never`. No available-space
+  query or gate (Intent018). It was **not executed**.
+- `README.md`: exact staging, smoke and guard-authorized build plan.
+
 ## Verification performed (source-only)
 
-- Hermetic tests: `python3 -m pytest -q benchmarks/test_px_unicycler_packaging_smoke.py` — **3/3 PASS**.
+- Hermetic tests: `python3 -m pytest -q benchmarks/test_px_unicycler_packaging_smoke.py` — **4/4 PASS**.
 - Negative control: an unpatched sdist of source `1429301e` has **0** gene-data
   entries (sdist `248edfeb3932d2a8b33ee4c456adad6a15890012a92498fae406a102933d4012`).
-- Positive control: patched sdist has all six exact gene-data FASTA (sdist
-  `8bd4fe17653ea68acecbad3da6e73e75c1c507ec408c25fde4cf38062241dee3`).
-- Exact pinned-source smoke: `/tmp/opencode/unicycler-packaging-real-smoke.json`,
-  `ok=true`, all six FASTA present and hash-checked.
+- Positive control: patched sdist has all six gene-data FASTA with **archive member
+  bytes** hash-verified (sdist `8bd4fe17653ea68acecbad3da6e73e75c1c507ec408c25fde4cf38062241dee3`).
+- Installed-path control: overlay staged to `/opt/Unicycler/unicycler/gene_data/`
+  in a temp root; all six installed bytes hash-verified.
+- Circular-replicon rotation smoke: genuine pinned `find_start_gene` + rotation
+  path against the installed `start_genes.fasta` selects `UniRef90_P66818` at
+  position 100 and rotates to the installed start gene; stub BLAST tools only.
+- Exact pinned-source smoke: `/tmp/opencode/unicycler-packaging-real-smoke2.json`,
+  `ok=true`, schema `ivanka.px.unicycler-packaging-smoke.v2`, six member bytes,
+  six installed bytes, rotation verified, recipe verified.
+
 
 ## Prospective next version only
 

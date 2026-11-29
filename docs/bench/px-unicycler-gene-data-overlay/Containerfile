@@ -1,0 +1,30 @@
+# Prospective minimal overlay for the EXISTING immutable Unicycler final image.
+# SOURCE-ONLY: not built, no image mutation, no slot claim. Build only under a
+# named guard-authorized boundary with zero leases and exact STOP owner.
+FROM bec004a8d0e134a06c39d45ee17d38dd53d1e536783ae61e80242143501c2a9a
+
+# Six exact gene-data FASTA from pinned Unicycler source 1429301e. COPY creates
+# the missing directory and never touches clinical code or the native module.
+COPY gene_data/ /opt/Unicycler/unicycler/gene_data/
+
+# Verify installed bytes and preserve the immutable native/clinical payload.
+RUN echo "293f840641afaf17ef8b73858ecc7418553c453958bfece305f658223f2dc668  /opt/Unicycler/unicycler/cpp_functions.so" | sha256sum -c - \
+ && echo "3848b4442b5015057fce79c5cfc8ecc761d1713fb7c59834929e6a147883bdc0  /opt/micall/micall/core/benchmark_assembler.py" | sha256sum -c - \
+ && echo "7294ebb59cd0504d47e179afdf04e4c8bb7c272dbbbdcabdd8ac8b07191b7c39  /opt/micall/micall/core/denovo.py" | sha256sum -c - \
+ && cd /opt/Unicycler/unicycler/gene_data \
+ && echo "af346f97ae74da8d390a5338efb90908fb84360a8d64a222235c6c5c73a7ee24  dnaA.fasta" | sha256sum -c - \
+ && echo "e09be10c6977e5738b574fe1c029b2fb0cbfc4432491baed82cfd70a9124c31b  lambda_phage.fasta" | sha256sum -c - \
+ && echo "b4892f818770b0e77918475be678fceb6c3f7ae250985afb92941002560b3f80  repA.fasta" | sha256sum -c - \
+ && echo "b71cbfc29c4a0212bfa02b2e091b2f40a7ec2d855e4a301d17ed9d13ecce323d  start_genes.fasta" | sha256sum -c - \
+ && echo "f6db835eacf77055922bf9481ebec7bdead89bdff37d69b8ffae103a1f913735  terL.fasta" | sha256sum -c - \
+ && echo "a5df14aa7bf07c3c96589494543bc54471c7ef025e52f249d6b29f3667a36d8a  terS.fasta" | sha256sum -c -
+
+# New identity: never relabel the base image or its manifest. The post-build
+# image ID/manifest are recorded by the guard-authorized build receipt only.
+LABEL org.opencontainers.image.source="https://github.com/rrwick/Unicycler"
+LABEL org.opencontainers.image.revision="1429301eb24df9162f3c9386e8522f942594ae42"
+LABEL org.ottojung.micall.unicycler-gene-data-repair="gene-data-repair-20261129-r1"
+LABEL org.ottojung.micall.unicycler-gene-data-base="bec004a8d0e134a06c39d45ee17d38dd53d1e536783ae61e80242143501c2a9a"
+LABEL org.ottojung.micall.unicycler-gene-data-base-manifest="sha256:7eded2788631859bb0fbe6b6f84f3d28e12d0546e0b11dd5a019b72e1ec4c411"
+LABEL org.ottojung.micall.qualifying="false"
+ENV MICALL_DENOVO_ASSEMBLER="unicycler"
