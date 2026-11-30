@@ -1,0 +1,15 @@
+# Nonqualifying IDBA-UD native tool donor for the conservative scaffolding fix.
+# Context: an isolated copy of pinned a1bafe6b with patch 5e5155c0 applied.
+# Nothing from the frozen clinical image or live registry is changed here.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      g++ make git ca-certificates autoconf automake \
+    && rm -rf /var/lib/apt/lists/*
+COPY idba-src/ /src/idba
+RUN cd /src/idba \
+    && ./build.sh \
+    && test -x bin/idba_ud \
+    && install -m 0755 bin/idba_ud /usr/local/bin/idba_ud \
+    && install -m 0755 bin/fq2fa /usr/local/bin/fq2fa \
+    && rm -rf /src/idba

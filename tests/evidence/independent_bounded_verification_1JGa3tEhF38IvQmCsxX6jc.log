@@ -1,0 +1,16 @@
+[verify] pristine=/workspace/ivanka-exploratory-ten-20261121/idba-src-audit patched=/workspace/ivanka-idba-conservative-fix-Ko9Dluh1TsVNXWSNw5VuZp-20261129
+[verify] PASS: patch sha256 5e5155c056284699a927a3b41b05654f7f2db9dd64b4e8d8c4778858613f0bdc
+[verify] PASS: patch applies cleanly to pristine tree
+[verify] pristine HEAD=a1bafe6b012912cd9a76926ec75a98aee6213af6 (expected a1bafe6b012912cd9a76926ec75a98aee6213af6)
+[verify] PASS: source invariants red on pristine (37 failing invariants)
+[verify] PASS: source invariants green on patched
+[verify] PASS: bounded runtime harness compiled
+[verify] PASS: runtime valid-library stats regression
+[verify] PASS: syntax-only src/release/idba.cpp
+[verify] PASS: syntax-only src/release/idba_ud.cpp
+[verify] PASS: syntax-only src/release/idba_hybrid.cpp
+[verify] PASS: syntax-only src/tools/scaffold.cpp
+[verify] PASS: fixture R1.fastq deterministic (b283763f204b95c241c33d0162219363a4a133e194f33e7c55abfe56291c5766)
+[verify] PASS: fixture R2.fastq deterministic (11bb74daa0e70362cebf2fb8d9513bb583b497d63ecd52fb47750e8fa19b7269)
+[verify] PASS: fixture contig.fa deterministic (e7fbf3865299c0ed5ee40874b038f6d4e9131704f9df7e794da6050600453505)
+[verify] ALL BOUNDED CHECKS PASSED (no heavy build performed)

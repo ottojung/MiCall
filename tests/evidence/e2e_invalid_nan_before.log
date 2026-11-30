@@ -1,0 +1,31 @@
+=== IDBA-UD invalid insert-distance E2E: BEFORE (pristine pinned a1bafe6b) ===
+owner: agent-WF5m2YyS7uYbb2ZYoTkiWK-later
+issue: Ko9Dluh1TsVNXWSNw5VuZp-ostermann
+source_head: a1bafe6b012912cd9a76926ec75a98aee6213af6
+conservative_patch_sha256: 5e5155c056284699a927a3b41b05654f7f2db9dd64b4e8d8c4778858613f0bdc
+failclosed_increment_patch_sha256: e0db04d4fe03806a71df2c0b2478e7896779f56f2ccfa1054e0962695bb6adb1
+compiler: /gnu/store/pdsp8rhjj3vwjw01wv2555rfdxkgph7j-gcc-15.2.0/bin/g++ (GCC 15.2.0)
+build: bounded local g++ -O1 -fopenmp (no container image, no registry, no benchmark worker)
+fixture: invalid_nan, deterministic synthetic NONCLINICAL seed 20261130
+fixture_sha256: R1=41999ad733d045dd0274c71fe380078ce4446144349128552720b28ba676ab39 R2=8cbef214ae3e453efcdb7f21d9aba839c3c9ddb2943177a25511511a87cb4457 contig.fa=934980640fdd1270b2451eb551f4050e54b120ce07438da664175dd07379c484
+command: fq2fa --merge --filter R1.fastq R2.fastq idba-reads.fa ; idba_ud -r idba-reads.fa -o idba-out
+binary: idba_ud_pristine sha256 46af8ade6f5ca98122160cd58ff266f2fe9d8b325343bb6abdd5ff34e8451abb
+exit: 139 (SIGSEGV / signal 11) -- matches R004 launcher receipt
+native contig-100.fa sha256: 293dbc33d58c348348782754f63ed6c5e88273e1d3c343f1760cfacb6565a2ee
+post-Scaffold contig.fa: EMPTY (0 bytes; never written -- crash during Scaffold)
+clean end marker: absent
+--- assembler.log (last 14 lines) ---
+merge bubble 0
+contigs: 2 n50: 789 max: 789 mean: 784 total length: 1569 n80: 780
+aligned 397 reads
+confirmed bases: 1479 correct reads: 366 bases: 0
+distance mean -nan sd -nan
+invalid insert distance
+kmer 100
+kmers 1371 1369
+merge bubble 0
+contigs: 2 n50: 789 max: 789 mean: 784 total length: 1569 n80: 780
+reads 400
+aligned 397 reads
+distance mean -nan sd -nan
+invalid insert distance

@@ -1,0 +1,6 @@
+=== pristine ===
+SOURCE_HEAD: a1bafe6b012912cd9a76926ec75a98aee6213af6
+DRIVER: idba_ud_pristine_crash.cpp
+EXIT: 139
+--- stderr ---
+--- stdout ---

@@ -1,0 +1,17 @@
+{
+  "clinical_data": false,
+  "files": {
+    "R1.fastq": "b283763f204b95c241c33d0162219363a4a133e194f33e7c55abfe56291c5766",
+    "R2.fastq": "11bb74daa0e70362cebf2fb8d9513bb583b497d63ecd52fb47750e8fa19b7269",
+    "contig.fa": "e7fbf3865299c0ed5ee40874b038f6d4e9131704f9df7e794da6050600453505"
+  },
+  "fixture": "idba-ud-invalid-insert-distance-synthetic",
+  "insert_range": [
+    40,
+    2000
+  ],
+  "live_registry_mutation": false,
+  "num_pairs": 240,
+  "read_length": 60,
+  "seed": 20261129
+}
