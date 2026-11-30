@@ -1,0 +1,14 @@
+=== patched ===
+SOURCE_HEAD: a1bafe6b012912cd9a76926ec75a98aee6213af6
+DRIVER: idba_ud_failclosed_guard.cpp
+EXIT: 0
+--- stderr ---
+error: scaffold statistic 'sd' requested for unregistered library level 0 (invalid insert distance); refusing to fabricate scaffolding
+error: scaffold statistic 'mean' requested for unregistered library level 0 (invalid insert distance); refusing to fabricate scaffolding
+error: scaffold statistic 'read_length' requested for unregistered library level 0 (invalid insert distance); refusing to fabricate scaffolding
+error: scaffold statistic 'expected_coverage' requested for unregistered library level 0 (invalid insert distance); refusing to fabricate scaffolding
+error: scaffold statistic 'sd' requested for unregistered library level 3 (invalid insert distance); refusing to fabricate scaffolding
+error: scaffold statistic 'sd' requested for unregistered library level 0 (invalid insert distance); refusing to fabricate scaffolding
+error: scaffold statistic 'mean' requested for unregistered library level 0 (invalid insert distance); refusing to fabricate scaffolding
+--- stdout ---
+PASS: fail-closed diagnostic + guard regression

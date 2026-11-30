@@ -1,0 +1,21 @@
+=== IDBA-UD valid-library control: A/B identity (successful arm unchanged) ===
+owner: agent-WF5m2YyS7uYbb2ZYoTkiWK-later
+issue: Ko9Dluh1TsVNXWSNw5VuZp-ostermann
+source_head: a1bafe6b012912cd9a76926ec75a98aee6213af6
+conservative_patch_sha256: 5e5155c056284699a927a3b41b05654f7f2db9dd64b4e8d8c4778858613f0bdc
+failclosed_increment_patch_sha256: e0db04d4fe03806a71df2c0b2478e7896779f56f2ccfa1054e0962695bb6adb1
+compiler: /gnu/store/pdsp8rhjj3vwjw01wv2555rfdxkgph7j-gcc-15.2.0/bin/g++ (GCC 15.2.0)
+build: bounded local g++ -O1 -fopenmp (no container image, no registry, no benchmark worker)
+fixture: invalid_nan, deterministic synthetic NONCLINICAL seed 20261130
+fixture_sha256: R1=41999ad733d045dd0274c71fe380078ce4446144349128552720b28ba676ab39 R2=8cbef214ae3e453efcdb7f21d9aba839c3c9ddb2943177a25511511a87cb4457 contig.fa=934980640fdd1270b2451eb551f4050e54b120ce07438da664175dd07379c484
+command: fq2fa --merge --filter R1.fastq R2.fastq idba-reads.fa ; idba_ud -r idba-reads.fa -o idba-out
+fixture: valid_insert, deterministic synthetic NONCLINICAL seed 20261130
+fixture_sha256: R1=b283763f204b95c241c33d0162219363a4a133e194f33e7c55abfe56291c5766 (published valid control)
+pristine_binary_sha256: 46af8ade6f5ca98122160cd58ff266f2fe9d8b325343bb6abdd5ff34e8451abb
+patched_binary_sha256: 02ac781cc53a3f82f0169d34ee90de146a804ca48b721a7c05989777596932f3
+contig.fa: pristine=901a738fb3ddf8092fa4fc1f7686f9bbe6796d8d9222f9b695fa7c2e482963d4 patched=901a738fb3ddf8092fa4fc1f7686f9bbe6796d8d9222f9b695fa7c2e482963d4 IDENTICAL
+contig-100.fa: pristine=901a738fb3ddf8092fa4fc1f7686f9bbe6796d8d9222f9b695fa7c2e482963d4 patched=901a738fb3ddf8092fa4fc1f7686f9bbe6796d8d9222f9b695fa7c2e482963d4 IDENTICAL
+graph-100.fa: pristine=7ef2d1021f5cb0907c59b5dfcf221cd578f8da66c4e26cef9eb2df656efdbbb0 patched=7ef2d1021f5cb0907c59b5dfcf221cd578f8da66c4e26cef9eb2df656efdbbb0 IDENTICAL
+pristine exit: 0
+patched exit: 0
+valid patched 'edgs' line: edgs 0
