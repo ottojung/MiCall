@@ -100,10 +100,21 @@ Before/after evidence logs (SHA256 in `tests/evidence/SHA256SUMS`):
   diagnostic, no `edgs` line, `contig.fa` sha256 `293dbc33…` (equals the native
   `contig-100.fa`), clean `end` marker present.
 - `e2e_valid_control.log` — SHA256
-  `e80c6f6dd44da0ef948a29a9d1498e2f64a73fe6a2a35cb3e63dca1564a335bf`.
-  On the published valid-insert fixture (`R1` sha256 `b283763f…`) pristine and
-  patched produce byte-identical `contig.fa`, `contig-100.fa` and `graph-100.fa`;
-  both reach the `edgs 0` scaffolding line and exit 0. Successful arm unchanged.
+  `14baf7efdcc27bb6661ca2b08c30e4881ef4c2bc6ffb1f6b315078c2b8e54aa1`.
+  On the valid-insert control fixture (seed 20261130, insert 180..220,
+  deterministic synthetic NONCLINICAL: `R1` sha256 `a4d72c8a…`, `R2` `2c214183…`,
+  native `contig.fa` `3b9b16cc…`) pristine and patched produce byte-identical
+  `contig.fa`, `contig-100.fa` and `graph-100.fa`; both reach the `edgs 0`
+  scaffolding line and exit 0. Successful arm unchanged.
+
+  Provenance correction (`review-idba-d6c6721`): this control was previously
+  labelled `R1=b283763f…`, which is the `invalid_insert` fixture (seed 20261129,
+  insert 40..2000), not the valid control. Regenerating both profiles with
+  `tests/generate_e2e_fixtures.py` reproduces the hashes above; the
+  byte-identical outputs described above were produced by the seed-20261130
+  `valid_insert` profile, so the "successful arm unchanged" conclusion stands.
+  Only the fixture label was misattributed; no source, clinical path or old
+  receipt was changed.
 - Bounded harness `harness_run_pristine.log` (SHA256
   `c646d99f89256ddd0327a56884ec629d8f806d5abcbdccacade3929b37fec7f6`) shows the
   isolated `sd(0)` OOB at the exact `idba_ud.cpp:526` expression crashing with

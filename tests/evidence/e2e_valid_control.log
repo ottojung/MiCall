@@ -10,7 +10,8 @@ fixture: invalid_nan, deterministic synthetic NONCLINICAL seed 20261130
 fixture_sha256: R1=41999ad733d045dd0274c71fe380078ce4446144349128552720b28ba676ab39 R2=8cbef214ae3e453efcdb7f21d9aba839c3c9ddb2943177a25511511a87cb4457 contig.fa=934980640fdd1270b2451eb551f4050e54b120ce07438da664175dd07379c484
 command: fq2fa --merge --filter R1.fastq R2.fastq idba-reads.fa ; idba_ud -r idba-reads.fa -o idba-out
 fixture: valid_insert, deterministic synthetic NONCLINICAL seed 20261130
-fixture_sha256: R1=b283763f204b95c241c33d0162219363a4a133e194f33e7c55abfe56291c5766 (published valid control)
+fixture_sha256: R1=a4d72c8aa6127bfa63cde3f4392a5d1e943a186f17673546d38bed080d5b1ec0 R2=2c21418322e69f015f5557d78a20621da0e0f2547eed202ff94aea39d0c853eb contig.fa=3b9b16cca3fdd7b1ac17195b2e9f0bb53fb01a52ad7d603b5b3e0d5a78bad430 (valid_insert, deterministic synthetic NONCLINICAL seed 20261130, insert 180..220; regenerates from tests/generate_e2e_fixtures.py)
+provenance_correction: review-idba-d6c6721 - a prior revision of this line labelled R1=b283763f204b95c241c33d0162219363a4a133e194f33e7c55abfe56291c5766 as the valid control; that hash is the invalid_insert fixture (seed 20261129, insert 40..2000), not the valid_insert fixture that produced the byte-identical outputs below.
 pristine_binary_sha256: 46af8ade6f5ca98122160cd58ff266f2fe9d8b325343bb6abdd5ff34e8451abb
 patched_binary_sha256: 02ac781cc53a3f82f0169d34ee90de146a804ca48b721a7c05989777596932f3
 contig.fa: pristine=901a738fb3ddf8092fa4fc1f7686f9bbe6796d8d9222f9b695fa7c2e482963d4 patched=901a738fb3ddf8092fa4fc1f7686f9bbe6796d8d9222f9b695fa7c2e482963d4 IDENTICAL
