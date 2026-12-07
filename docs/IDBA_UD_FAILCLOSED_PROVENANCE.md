@@ -49,10 +49,10 @@ before `Scaffold()`, so native contigs survive the crash path.
 The base branch test asserted the pure-conservative accessor contract
 (`double sd(int level) const { return sd_[level]; }`). The stacked header guard
 intentionally changes the accessor spelling while preserving the invariant that
-no unregistered level is used for scaffolding. `test_idba_ud_conservative_fix.py`
+no unregistered level is used for scaffolding. `check_idba_ud_conservative_fix.py`
 now accepts either the raw or the guarded form (and the `library_ok` guard
 spelling in `idba_hybrid.cpp`), with the guarded form required to carry the
-diagnostic + registration semantics. New `test_idba_ud_failclosed.py` asserts
+diagnostic + registration semantics. New `check_idba_ud_failclosed.py` asserts
 the stacked diagnostics, registration, neutral-return dominance, and that the
 conservative bool/return/ordering invariants still hold. Both tests pass against
 the stacked tree; the updated conservative test also still passes against the
