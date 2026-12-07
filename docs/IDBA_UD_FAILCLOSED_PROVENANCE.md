@@ -85,3 +85,33 @@ Dec-01 P0-passed / P1-active / PX-backfill; Intent 021 RAM rules unchanged.
 Image rebuild/rebenchmark remains a coordinator-owned guarded-boundary decision
 (requires `PX_STOP_OWNER`, armed watchdog, idle lanes — none held here).
 Acceptance gate: coordinator integration decision on these staged patches.
+
+## 2026-12-07 continuation: effective fixture and bounded end-to-end A/B
+
+The original fixture (uniform inserts 40..2000) did **not** reach the invalid
+path: a real `idba_ud` run on it reported `distance mean 463.726 sd 265.687`
+(valid) and exited 0. It was replaced by a deterministic bimodal fixture
+(seed `20261129`, 500 pairs, 100 bp reads: 450 pairs at 100 bp insert and 50
+pairs at 2000 bp). `tests/test_idba_ud_fixture.py` reconstructs the insert
+sizes from the synthetic contigs, mirrors `Histgram::Trim(0.01)`, and asserts
+the exact `AddPairs()` rejection condition `sd > 2 * median`; the generator
+also refuses to write a fixture that does not satisfy it.
+
+Bounded A/B (a diagnostic build, **not** the autotools release build and not a
+qualifying image): the pinned pristine `a1bafe6b` tree and the stacked patched
+tree were compiled manually with `cc` (GCC 15.2.0, C++11, `-O0`, `-fopenmp`)
+over all 20 library translation units plus `src/release/idba_ud.cpp` and
+`src/release/fq2fa.cpp`, with linux-libre 5.15.49 headers via `-idirafter`.
+Running the regenerated nonclinical fixture with one thread:
+
+- pristine: `distance mean 211.297 sd 446.181`, `invalid insert distance`,
+  then abort in `std::vector<double>::operator[]` out of bounds (exit 134).
+  This local libstdc++ enables `_GLIBCXX_ASSERTIONS`; the production build
+  without assertions is the same undefined read observed as SIGSEGV in R004.
+- stacked: exit 0 with `error: library level 0 has an invalid insert distance;
+  skipping scaffolding for this level (fail closed, no scaffold produced)`,
+  and `contig.fa` byte-identical to `contig-100.fa` (native contig
+  pass-through, nothing fabricated).
+
+No image, registry, receipt, STOP/lease or benchmark was touched; this is
+bounded local diagnostic evidence only.
