@@ -1,17 +1,21 @@
 {
   "clinical_data": false,
+  "far_pairs": 50,
   "files": {
-    "R1.fastq": "b283763f204b95c241c33d0162219363a4a133e194f33e7c55abfe56291c5766",
-    "R2.fastq": "11bb74daa0e70362cebf2fb8d9513bb583b497d63ecd52fb47750e8fa19b7269",
-    "contig.fa": "e7fbf3865299c0ed5ee40874b038f6d4e9131704f9df7e794da6050600453505"
+    "R1.fastq": "fe2c34083139942e9290bc79d40212ae2da19a5ca7298d8b4c0e7f98c75fa824",
+    "R2.fastq": "e65ea01eaa2d8aefafb5fe9d98ce6ac12db4b66e39c56791d1aeb3d895e4d030",
+    "contig.fa": "576e54ffad5ae779efa505dc11878192f9bb6ed3038b6133b3693cbab979fdd1"
   },
   "fixture": "idba-ud-invalid-insert-distance-synthetic",
-  "insert_range": [
-    40,
-    2000
-  ],
+  "insert_far": 2000,
+  "insert_near": 100,
+  "invalid_insert_distance": true,
   "live_registry_mutation": false,
-  "num_pairs": 240,
-  "read_length": 60,
-  "seed": 20261129
+  "num_pairs": 500,
+  "read_length": 100,
+  "seed": 20261129,
+  "trim_fraction": 0.01,
+  "trimmed_mean": 290.0,
+  "trimmed_median": 100,
+  "trimmed_sd": 570.0
 }

@@ -4,6 +4,16 @@
 Checks that an invalid library estimate can never reach library-stat accessors
 or edge construction, across every AddPairs caller, and that the valid path is
 unchanged. Bounded/offline: reads source only, no build and no live mutation.
+
+Stacked-form note (failclosed layer on top of the conservative base): the
+fail-closed diagnostic patch keeps every conservative invariant (bool AddPairs,
+valid_library tracking, skip-before-stats) and adds a genuine stderr diagnostic
+plus a defense-in-depth accessor guard in scaffold_graph.h. The graph-accessor
+check below therefore accepts EITHER the pure-conservative raw accessor OR the
+stacked guarded form (require_library with diagnostic + explicit registration).
+The idba_hybrid check accepts EITHER the single-line guard OR the stacked
+library_ok form, since both check the AddPairs result before any sd(level) read
+and both leave last_contig_file unchanged on the invalid path.
 """
 from pathlib import Path
 import sys
@@ -38,10 +48,23 @@ for rel in ALL:
     # No fabricated zero library info may be introduced.
     require("set_library_info(level, 0" not in text,
             f"{rel}: fabricated zero library info is not allowed")
-    # Raw accessors must remain untouched: no bounds-check/zero-default patch.
+    # Accessors: pure-conservative raw form OR stacked guarded form.
     graph = (ROOT / "src/graph/scaffold_graph.h").read_text()
-    require("double sd(int level) const { return sd_[level]; }" in graph,
-            "scaffold_graph.h: sd() must remain unmodified (no fabricated stats)")
+    raw_sd = "double sd(int level) const { return sd_[level]; }" in graph
+    guarded = ("has_library_info" in graph
+               and "require_library" in graph
+               and "refusing to fabricate scaffolding" in graph
+               and "library_registered_[level] = true;" in graph)
+    require(raw_sd or guarded,
+            "scaffold_graph.h: sd() must be raw (conservative) or guarded "
+            "(failclosed stacked form with diagnostic + registration)")
+    if guarded:
+        # Guarded zeros are never silent: every neutral return is dominated by
+        # require_library, which emits a genuine diagnostic on the error path.
+        require('require_library(level, "sd")' in graph,
+                "scaffold_graph.h: sd() neutral return must go through require_library")
+        require("std::cerr" in graph,
+                "scaffold_graph.h: unregistered-level read must emit a diagnostic")
 
 for rel in TWO_LOOP:
     text = (ROOT / rel).read_text()
@@ -60,11 +83,25 @@ for rel in TWO_LOOP:
 
 for rel in SINGLE_LOOP:
     text = (ROOT / rel).read_text()
-    guard = "if (!AddPairs(level, scaffold_graph, last_contig_file, read_files[level]"
-    gpos = text.find(guard)
+    # Pure-conservative single-line guard OR stacked library_ok form.
+    direct_guard = "if (!AddPairs(level, scaffold_graph, last_contig_file, read_files[level]"
+    stacked_guard = "bool library_ok = AddPairs(level, scaffold_graph, last_contig_file, read_files[level]"
+    stacked_check = "if (!library_ok)" in text
+    gpos = text.find(direct_guard)
+    if gpos < 0 and stacked_guard in text and stacked_check:
+        gpos = text.find(stacked_guard)
     spos = text.find("scaffold_graph.sd(level) * 4")
     require(0 <= gpos < spos, f"{rel}: AddPairs bool guard must precede sd(level)")
-    require("continue;   // unregistered level: leave last_contig_file unchanged" in text,
+    # The invalid path must continue before any scaffolding: a continue must
+    # appear between the guard and the sd(level) read.
+    segment = text[gpos:spos] if 0 <= gpos < spos else ""
+    require("continue;" in segment,
+            f"{rel}: invalid level must continue before any scaffolding")
+    # The invalid path must not overwrite last_contig_file: no assignment to it
+    # may appear between the guard and the sd(level) read.
+    guard_end = text.find("AddPairs(level, scaffold_graph, last_contig_file")
+    gseg = text[guard_end:spos] if 0 <= guard_end < spos else ""
+    require("last_contig_file =" not in gseg and "last_contig_file=" not in gseg,
             f"{rel}: invalid level must not overwrite last_contig_file")
 
 # No AddPair call may exist on the invalid branch (false return precedes them).

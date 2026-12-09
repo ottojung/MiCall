@@ -84,7 +84,7 @@ Compiler `cc` → GCC 15.2.0, C++11, `-fopenmp`, `-w`, with linux-libre headers
 `-idirafter`; `-fsyntax-only` for all four modified translation units: all
 exit 0 (logs in `tests/evidence/`).
 
-- `tests/test_idba_ud_conservative_fix.py`: source invariants across all four
+- `tests/check_idba_ud_conservative_fix.py`: source invariants across all four
   callers. Pristine pin → exit 1 (`tests/evidence/source_invariants_pristine.log`);
   patched clone → exit 0 (`source_invariants_patched.log`).
 - `tests/regression_valid_library_stats.cpp`: real `ScaffoldGraph` header +
