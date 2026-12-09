@@ -115,3 +115,30 @@ Running the regenerated nonclinical fixture with one thread:
 
 No image, registry, receipt, STOP/lease or benchmark was touched; this is
 bounded local diagnostic evidence only.
+
+## 2026-12-09 continuation: assembler tool preflight and generic-image CI gap
+
+The fail-closed adapter called `/usr/local/bin/fq2fa` and
+`/usr/local/bin/idba_ud` directly. In the generic MiCall image neither binary
+exists (the root `Dockerfile` installs IVA only), so the first
+`subprocess.run` died with a raw
+`FileNotFoundError: /usr/local/bin/fq2fa`. Only the native-tool donor consumed
+by `Containerfile.assembler-bench` installs both binaries under
+`/usr/local/bin`; this is an image-scope absence, not PATH, Python dependency
+or packaging.
+
+`assemble()` now runs an explicit `_require_tools()` preflight: every missing
+or non-executable tool is named in one `RuntimeError` together with the
+required `Containerfile.assembler-bench` image. It never falls back to
+another assembler, swallows the error or fabricates an empty assembly. Unit
+tests install executable stand-ins and separately prove the missing,
+non-executable and both-missing cases fail before any subprocess.
+
+The `docker-test` and `singularity-test` jobs remain structurally red: they
+run the full microtest on the generic image, that microtest always runs the
+denovo stage, and its denovo golden expectations are IVA-specific (for
+example the `2-HCV-1a` region name). Installing IDBA-UD in that image would
+therefore not make those jobs validate this branch. Exempting bench branches
+from the generic jobs, or wiring a dedicated assembler-bench microtest, is a
+coordinator-owned integration decision; no frozen image or workflow was
+changed here.
