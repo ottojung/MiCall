@@ -38,5 +38,5 @@ and `MICALL_DENOVO_SHA256` (sha256 of the two committed source files).
 No image digest or pilot result is asserted by this source commit.
 
 Source SHA256 for this tree's changed files (recomputed by the image guards):
-`benchmark_assembler.py` `fb38bfded362ec773e9a09252216b16fb8ba63cf99060a9b79573b533eccd750`,
+`benchmark_assembler.py` `e12f36c768891a251b6699067d85380044a2b56d02fd2d67126d4056bfa6ce63`,
 `denovo.py` `7cfac4f3a4f4033aa39794a7ba479793ea4d75ef79e98f0ddf612509e60b1694`.
