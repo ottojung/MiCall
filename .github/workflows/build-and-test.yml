@@ -86,6 +86,11 @@ jobs:
           uv run codecov
 
   docker-test:
+    # bench/* branches fix a non-IVA assembler: the generic (IVA-only) image
+    # and the IVA-specific denovo microtest cannot pass there. The main job
+    # still runs on those branches. (head_ref covers any future PR trigger;
+    # it is empty on push, where ref_name is the branch.)
+    if: ${{ !startsWith(github.ref_name, 'bench/') && !startsWith(github.head_ref, 'bench/') }}
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v2
@@ -142,6 +147,9 @@ jobs:
         run: python micall release_test_microtest ${{ steps.metadata.outputs.primary }} --docker
 
   singularity-test:
+    # See docker-test above: exempt bench/* branches from the generic-image
+    # jobs; the main job still runs on those branches.
+    if: ${{ !startsWith(github.ref_name, 'bench/') && !startsWith(github.head_ref, 'bench/') }}
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v2
