@@ -46,6 +46,7 @@ def test_only_fixed_assembler_is_invoked(tmp_path, monkeypatch):
     assert len(calls) == 1
     argv, kwargs = calls[0]
     assert argv[0] == TOOL
+    assert argv[-4:] == ["-t", "2", "--verbosity", "2"]
     assert kwargs["check"] is True
     assert kwargs["stdout"] is not None
     assert kwargs["stderr"] == subprocess.STDOUT

@@ -20,6 +20,11 @@ def assemble(first: Path, second: Path, seeds: Path | None) -> Path:
     steps = [[
         "unicycler", "-1", str(first), "-2", str(second),
         "-o", str(work / "unicycler"), "-t", "2",
+        # SPAdes reports its own error text on stdout, and Unicycler only
+        # echoes that stream at verbosity 2. At the default level a SPAdes
+        # failure is logged as an empty "SPAdes encountered an error", which
+        # hides the cause from the retained assembler log.
+        "--verbosity", "2",
     ]]
     with (work / "assembler.log").open("wb") as log:
         for argv in steps:
